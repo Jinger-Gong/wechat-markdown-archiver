@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>微信文章归档</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>微信文章归档</h1>
+      <p class="hint">1.1.1 · 仅处理已打开的微信文章，不含音视频。</p>
+
+      <button id="batch" type="button">批量下载已打开的微信文章</button>
+      <p class="hint">全部窗口 · 自动去重 · 仅需选一次保存位置</p>
+      <label>导出模式
+        <select id="mode"><option value="read">投研阅读版</option><option value="full">完整正文（不清理图文）</option></select>
+      </label>
+      <label>
+        文章分类
+        <select id="category">
+          <option value="微信推送">微信推送</option>
+          <option value="行业周报">行业周报</option>
+          <option value="行业推送">行业推送</option>
+          <option value="货机">货机</option>
+          <option value="航线与枢纽">航线与枢纽</option>
+          <option value="其他">其他</option>
+        </select>
+      </label>
+
+      <label>
+        抓取状态
+        <select id="status">
+          <option value="已完成">已完成</option>
+          <option value="待核验">待核验</option>
+          <option value="待补全">待补全</option>
+        </select>
+      </label>
+
+      <label>
+        发布日期（识别失败时手动填写）
+        <input id="manualDate" type="date" />
+      </label>
+
+      <label class="checkbox">
+        <input id="removeDecorative" type="checkbox" checked />
+        清理可识别的装饰图、二维码、导流图及对应图注
+      </label>
+
+      <label class="checkbox">
+        <input id="trimTail" type="checkbox" checked />
+        清理文首、正文及文末推广，保留研究资料
+      </label>
+
+      <label class="checkbox">
+        <input id="recognizeHeadings" type="checkbox" checked />
+        将可明确识别的编号型正文标题转为 Markdown 标题
+      </label>
+
+      <button id="exportButton" type="button">下载当前文章</button>
+      <button id="preview" class="secondary" type="button">预览当前文章与清理项</button>
+      <p id="message" class="message" aria-live="polite"></p>
+
+      <details>
+        <summary>本版本的边界</summary>
+        <ul>
+          <li>不绕过验证，只导出浏览器已经正常显示的页面。</li>
+          <li>保留正文图片的原始链接；本地收纳、图片 OCR 和复杂表格仍需在资料库内后处理。</li>
+          <li>若文章存在折叠、懒加载或未显示的内容，请先在页面内完整展开并滚动至末尾后再导出。</li>
+        </ul>
+      </details>
+    </main>
+    <script src="extract.js"></script>
+    <script src="article.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

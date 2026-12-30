@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>微信文章 · 批量归档</title>
+  <link rel="stylesheet" href="batch.css">
+</head>
+<body>
+<main>
+  <header><div><small>微信文章 Markdown 归档器　/　1.1.1</small><h1 id="title">批量归档</h1></div>
+    <button id="refresh">重新扫描</button>
+  </header>
+  <p id="scope">仅扫描本 Chrome 个人资料下各窗口中已打开的微信文章。不会打开新文章、切换页面或绕过验证。</p>
+  <section id="grant" hidden><h2>允许读取微信文章</h2>
+    <p>批量读取需要 mp.weixin.qq.com 的访问权限。仅在你启动批量任务时读取，内容在本机处理。</p>
+    <button class="primary" id="authorize">授权并扫描</button>
+  </section>
+  <div class="sheet">
+    <div class="filters">
+      <label>导出模式<select id="mode"><option value="read">投研阅读版</option><option value="full">完整正文</option></select></label>
+      <label>文章分类<select id="category"><option>微信推送</option><option>行业周报</option><option>行业推送</option><option>货机</option><option>航线与枢纽</option><option>其他</option></select></label>
+      <label>抓取状态<select id="status"><option>已完成</option><option>待核验</option><option>待补全</option></select></label>
+      <label><input type="checkbox" id="text" checked>清理推广</label>
+      <label><input type="checkbox" id="pictures" checked>清理装饰图</label>
+    </div>
+    <div class="toolbar">
+      <label><input id="all" type="checkbox" disabled>全选可导出项</label>
+      <span id="total" aria-live="polite"></span>
+      <button id="retry" hidden>重试失败项</button>
+      <div class="actions">
+        <button id="folder" disabled>保存到文件夹</button>
+        <button id="save" class="primary" disabled>下载 ZIP</button>
+      </div>
+    </div>
+    <progress id="progress" hidden></progress>
+    <div class="message" role="status" id="message"></div>
+  </div>
+  <div id="list"></div>
+  <p class="note">文件按文章发布日期命名。图片保留微信原始链接，离线保存图片和 OCR 不包含在本次导出中。音视频不导出。已折叠的正文请先在原页展开，再重新扫描。</p>
+</main>
+<script src="extract.js"></script><script src="article.js"></script><script src="archive.js"></script><script src="batch.js"></script>
+</body></html>
