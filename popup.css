@@ -18,3 +18,16 @@ ul { padding-left: 18px; }
 #batch {margin:0 0 8px; background:#12675c}
 .secondary {background:#edf3ff;color:#1a57ad}
 label:has(input:disabled) {opacity:.5}
+#currentVersion { color: #12675c; font-size: 12px; font-weight: 500; }
+.updates { margin: 8px 0 14px; font-size: 12px; line-height: 1.55; color: #536177; }
+.update-tools { display: flex; align-items: center; gap: 14px; }
+.update-tools label { margin: 0 auto 0 0; font-size: inherit; cursor: pointer; }
+.update-tools input { accent-color: #12675c; }
+.update-tools button { width: auto; padding: 0; margin: 0; font: inherit; background: none; }
+.updates a, .update-tools button { color: #165cae; text-decoration: none; }
+.updates a:hover, .update-tools button:hover { text-decoration: underline; }
+#updateStatus:not(:empty) { margin-top: 5px; }
+#newVersion { margin-top: 8px; background: #eff9f6; border-radius: 8px; padding: 10px; overflow-wrap: anywhere; }
+#newVersion strong { color: #0b594e; font-size: 13px; }
+#versionNotes { margin: 4px 0 7px; }
+#newVersion .download { display: inline-block; margin: 0 10px 5px 0; padding: 4px 9px; border-radius: 5px; color: white; background: #12675c; }
