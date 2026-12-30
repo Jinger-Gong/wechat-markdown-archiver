@@ -1,6 +1,5 @@
 "use strict";
 // 只处理微信文章详情页，短链接按文章 ID，长链接按公众号、消息和文章序号去重。
-const wechatOrigin = "https://mp.weixin.qq.com/*";
 function articleKey(link) {
   try {
     const url = new URL(link);
@@ -15,9 +14,9 @@ function articleKey(link) {
 }
 
 async function readArticle(tab,options) {
-  if (!articleKey(tab.url)) throw Error("请先打开微信文章详情页");
+  if (!articleKey(tab?.url)) throw Error("请先打开微信文章详情页");
   if (tab.discarded || tab.status === "loading") throw Error("标签页未加载，请切到原页，加载完成后重试");
-  const [{result} = {}] = await chrome.scripting.executeScript({
+  const [{result} = {}] = await archiveAPI.execute({
     target:{tabId:tab.id}, func:extractArticle, args:[{recognizeHeadings:options.headings}]
   });
   if (!result?.ok) throw Error(result?.error || "无法读取，请检查文章是否已正常打开");
@@ -71,7 +70,7 @@ function planArticle(article, options) {
   });
   const pure=blocks.every(b=>!b.text);
   const positions=blocks.filter(b=>b.text).map(b=>b.id);
-  const last=positions.at(-1)??0;
+  const last=positions[positions.length-1]??0;
   let adRun=false, references=false, bio=false, afterEnd=false;
   for (const b of blocks) {
     const {text:t,id:i,original:s}=b;

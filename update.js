@@ -2,7 +2,12 @@
 (() => {
   'use strict';
   const endpoint = 'https://raw.githubusercontent.com/Jinger-Gong/wechat-markdown-archiver/main/updates.json';
-  const current = chrome.runtime.getManifest().version;
+  const current = archiveAPI.version;
+  if (!current) {
+    document.getElementById('checkUpdate').disabled = true;
+    document.getElementById('autoUpdate').disabled = true;
+    return;
+  }
   const autoKey = 'updates.auto';
   const cacheKey = 'updates.cache';
   const byId = id => document.getElementById(id);

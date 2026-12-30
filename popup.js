@@ -7,6 +7,14 @@ function setMessage(text, isError = false) {
 }
 
 
+$("#batch").disabled=!archiveAPI.batch;
+$("#preview").disabled=!archiveAPI.preview;
+$("#exportButton").disabled=!archiveAPI.single;
+$("#compatNotice").textContent=archiveAPI.notice;
+$("#compatNotice").hidden=!archiveAPI.notice;
+$("#compatDetails").textContent=archiveAPI.notice || "已检测到单篇和批量接口。仅扫描本浏览器同一用户配置的普通窗口。"
+  + (archiveAPI.folder ? "可尝试保存到文件夹。" : "未提供文件夹选择器，请下载 ZIP。");
+
 function options() {
   return {
     mode:$("#mode").value, category:$("#category").value,status:$("#status").value,
@@ -20,12 +28,12 @@ async function launch(single) {
   try {
     const args=new URLSearchParams(options());
     if (single) {
-      const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+      const tab=await archiveAPI.currentTab();
       if (!articleKey(tab?.url)) throw Error("请先打开一篇微信文章");
       args.set("tab",String(tab.id));
       if ($("#manualDate").value) args.set("date",$("#manualDate").value);
     }
-    await chrome.tabs.create({url:chrome.runtime.getURL("batch.html")+"?"+args});
+    await archiveAPI.open("batch.html?"+args);
   } catch (e) {setMessage(e.message,true);}
 }
 $("#batch").onclick=()=>launch(false);
@@ -35,15 +43,16 @@ $("#exportButton").onclick=async()=>{
   button.disabled=true;
   setMessage("正在读取当前文章…");
   try {
-    const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+    const tab=await archiveAPI.currentTab();
     const config=options();
     const article=await readArticle(tab,config);
     article.publishedAt=article.publishedAt || $("#manualDate").value;
     const blocks=planArticle(article,config);
     const {name:filename,content:markdown}=makeFile({article,blocks},config);
-    const downloadResults = await chrome.scripting.executeScript({
+    const downloadResults = await archiveAPI.execute({
       target: { tabId: tab.id },
-      func: (content, downloadName) => {
+      func: (content, downloadName, originalURL) => {
+        if (location.href !== originalURL) return false;
         const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
         const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -58,9 +67,9 @@ $("#exportButton").onclick=async()=>{
         }, 1500);
         return true;
       },
-      args: [markdown, filename]
+      args: [markdown, filename, article.url]
     });
-    if (!downloadResults?.[0]?.result) throw new Error("浏览器未能启动下载，请刷新文章后重试。");
+    if (!downloadResults?.[0]?.result) throw new Error("原页已切换或下载未启动，请回到文章，使用预览页保存。");
 
     setMessage("已发起下载："+filename+"，清理 "+blocks.filter(b=>b.reason).length+" 项。");
   } catch(e) {setMessage(e.message,true);}

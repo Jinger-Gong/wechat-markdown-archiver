@@ -1,4 +1,4 @@
-// 此函数由 Chrome 复制到当前页面的隔离环境。只读页面，所有改动均在克隆副本上。
+// 此函数由浏览器复制到当前页面的隔离环境。只读页面，所有改动均在克隆副本上。
 function extractArticle(options = {}) {
   if (location.origin !== "https://mp.weixin.qq.com" ||
       !/^\/s(?:\/[\w-]+\/?|\/?)$/.test(location.pathname))

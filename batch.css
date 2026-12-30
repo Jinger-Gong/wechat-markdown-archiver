@@ -20,6 +20,9 @@ input[type=checkbox] {width:16px;height:16px;margin:0}
 .sheet {position:sticky;top:0;z-index:1;box-shadow:0 4px 16px #224e6109;margin:18px 0}
 .filters {border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px;gap:16px}
 .toolbar .actions {margin-left:auto}
+#directLabel {font-size:13px;color:#365663}
+#saveHint:not(:empty) {margin-top:8px}
+small a {color:#106b5c}
 .message:not(:empty) {margin-top:10px;color:var(--green)}
 .error,.message.error {color:#ad421b}
 progress {width:100%;height:6px;accent-color:var(--green)}

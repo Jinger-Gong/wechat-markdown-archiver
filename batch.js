@@ -34,7 +34,7 @@ function update() {
   $("save").disabled=$("folder").disabled=busy||!count;
   $("save").textContent=single?"保存 Markdown":"下载 ZIP（"+count+"）";
   $("retry").hidden=!fail;
-  for(const key of ["refresh","retry","category","status","mode","text","pictures","authorize"]) $(key).disabled=busy;
+  for(const key of ["refresh","retry","category","status","mode","text","pictures","authorize","direct"]) $(key).disabled=busy;
   $("text").disabled=$("pictures").disabled=busy||$("mode").value==="full";
   $("list").inert=busy;
 }
@@ -161,7 +161,7 @@ async function processRow(row) {
   // 同一链接在多个标签中打开时，优先读取正常加载的副本。
   for (const candidate of row.candidates) {
     try {
-      const tab=await chrome.tabs.get(candidate.id);
+      const tab=await archiveAPI.tab(candidate.id);
       if (articleKey(tab.url)!==row.key) throw Error("原标签已切换，请重新扫描");
       const article=await limited(readArticle(tab,config()));
       if(single&&!article.publishedAt && isDate(params.get("date"))) article.publishedAt=params.get("date");
@@ -176,15 +176,19 @@ async function scan(retry=false) {
   if (busy) return;
   busy=true;update();show("检查可读取的标签页…");
   try {
-    if (!single && !await chrome.permissions.contains(permission)) {
+    if (single ? !archiveAPI.preview : !archiveAPI.batch) {
+      show(archiveAPI.notice,true);return;
+    }
+    if (!single && !await archiveAPI.contains(permission)) {
       $("grant").hidden=false;show("点击上方按钮允许读取微信站点。");return;
     }
     $("grant").hidden=true;
     if (!retry) {
-      const tabs=single?[await chrome.tabs.get(targetTab)]:await chrome.tabs.query({url:wechatOrigin,windowType:"normal"});
+      const tabs=single?[await archiveAPI.tab(targetTab)]:await archiveAPI.articles();
       const seen=new Map();
       rows.length=0;duplicates=0;$("list").replaceChildren();
       for (const tab of tabs) {
+        if (!single && tab.incognito) continue;
         const key=articleKey(tab.url);
         if(!key) continue;
         if(seen.has(key)) {seen.get(key).candidates.push(tab);duplicates++;continue;}
@@ -208,7 +212,7 @@ async function scan(retry=false) {
     const missing=rows.some(r=>!ready(r));
     show(missing?"请检查未读取或缺少发布日期的文章。也可直接保存已选部分。":
       "已就绪。可取消勾选、查看清理项或直接保存。",missing);
-  } catch(e) {show("扫描失败："+e.message,true);}
+  } catch(e) {show("扫描失败："+e.message+(single?"。可回到正文直接下载。":"。请检查微信站点授权，或改用单篇下载。"),true);}
   finally {busy=false;$("progress").hidden=true;update();}
 }
 async function save(folder) {
@@ -236,7 +240,7 @@ async function save(folder) {
     } else {
       const filename=single?files[0].name:name+".zip";
       const blob=single?new Blob([files[0].content],{type:"text/markdown;charset=utf-8"}):zipFiles(files);
-      if (typeof window.showSaveFilePicker==="function") {
+      if (archiveAPI.picker && !$("direct").checked) {
         const handle=await window.showSaveFilePicker({suggestedName:filename});
         await writeFile(handle,blob);
         show("已保存 "+files.length+" 篇 · "+handle.name);
@@ -247,20 +251,31 @@ async function save(folder) {
     }
   } catch(e) {
     const note=saved?"已写入 "+saved+" 篇，位于「"+destination+"」。":"";
-    show(note+(e.name==="AbortError"?"已取消保存。":"保存失败："+e.message+"。可换个位置或另一种方式重试。"),true);
+    const help=folder ? "可改用「下载 ZIP」。" :
+      archiveAPI.picker && !$("direct").checked ? "可勾选「使用浏览器下载」后重试。" : "请查看浏览器下载记录或换个保存位置。";
+    show(note+(e.name==="AbortError"?"已取消保存。":"保存失败："+e.message+"。"+help),true);
   } finally {busy=false;update();}
 }
 $("authorize").onclick=async()=>{
   try {
-    if (await chrome.permissions.request(permission)) await scan();
+    if (await archiveAPI.request(permission)) await scan();
     else show("未获得微信站点权限，仍能在原页使用单篇下载。",true);
-  } catch(e) {show(e.message,true);}
+  } catch(e) {show("批量授权失败："+e.message+"。可在原文页使用单篇下载。",true);}
 };
 $("refresh").onclick=()=>scan();
 $("retry").onclick=()=>scan(true);
 $("folder").onclick=()=>save(true);
 $("save").onclick=()=>save(false);
-$("folder").hidden=single||typeof window.showDirectoryPicker!=="function";
+$("folder").hidden=single||!archiveAPI.folder;
+$("directLabel").hidden=!archiveAPI.picker;
+function saveHint() {
+  const kind=single?"Markdown":"ZIP";
+  $("saveHint").textContent=(!single&&!archiveAPI.folder?"当前环境不提供文件夹选择器。":"")+
+    (archiveAPI.picker&&!$("direct").checked ? "若无法选择保存位置，勾选「使用浏览器下载」可直接下载 "+kind+"。"
+      : kind+" 将交给浏览器下载，请在下载记录中确认。");
+}
+$("direct").onchange=saveHint;
+saveHint();
 if(single) {
   $("title").textContent="单篇预览";$("scope").textContent="仅预览刚才打开的微信文章，不读取其他标签页。";
 }

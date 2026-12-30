@@ -18,6 +18,9 @@ ul { padding-left: 18px; }
 #batch {margin:0 0 8px; background:#12675c}
 .secondary {background:#edf3ff;color:#1a57ad}
 label:has(input:disabled) {opacity:.5}
+#compatNotice { color: #904610; background: #fff6ea; border-radius: 6px; padding: 8px; }
+button:disabled:not(#checkUpdate) { cursor: default; }
+details a { color: #165cae; }
 #currentVersion { color: #12675c; font-size: 12px; font-weight: 500; }
 .updates { margin: 8px 0 14px; font-size: 12px; line-height: 1.55; color: #536177; }
 .update-tools { display: flex; align-items: center; gap: 14px; }

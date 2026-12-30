@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "微信文章 Markdown 归档器",
-  "version": "1.2.0",
-  "description": "将已打开的微信公众号文章单篇或批量保存为 Markdown。支持清理预览、恢复原段落、ZIP 导出和新版提醒。",
+  "version": "1.3.0",
+  "description": "面向 Chromium 桌面浏览器，将已打开的微信公众号文章单篇或批量保存为 Markdown。支持清理预览、ZIP 导出和新版提醒。",
   "permissions": [
     "activeTab",
     "scripting"

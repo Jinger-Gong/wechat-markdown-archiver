@@ -8,7 +8,7 @@
   </head>
   <body>
     <main>
-      <h1>微信文章归档 <span id="currentVersion">v1.2.0</span></h1>
+      <h1>微信文章归档 <span id="currentVersion">v1.3.0</span></h1>
       <section class="updates" aria-label="插件更新">
         <div class="update-tools">
           <label class="checkbox" title="打开插件时，每 24 小时检查一次 GitHub 公开版本">
@@ -27,8 +27,9 @@
         </div>
       </section>
 
+      <p id="compatNotice" class="hint" role="status" hidden></p>
       <button id="batch" type="button">批量下载已打开的微信文章</button>
-      <p class="hint">已打开的微信文章 · 自动去重 · 不含音视频</p>
+      <p class="hint">仅当前浏览器 · 自动去重 · 不含音视频</p>
       <label>导出模式
         <select id="mode"><option value="read">投研阅读版</option><option value="full">完整正文（不清理图文）</option></select>
       </label>
@@ -78,7 +79,10 @@
       <p id="message" class="message" aria-live="polite"></p>
 
       <details>
-        <summary>本版本的边界</summary>
+        <summary>浏览器兼容性与使用说明</summary>
+        <p id="compatDetails"></p>
+        <a href="https://github.com/Jinger-Gong/wechat-markdown-archiver/blob/main/INSTALL.md" target="_blank" rel="noopener noreferrer">各浏览器安装教程</a> ·
+        <a href="https://github.com/Jinger-Gong/wechat-markdown-archiver/blob/main/USAGE.md" target="_blank" rel="noopener noreferrer">使用说明</a>
         <ul>
           <li>不绕过验证，只导出浏览器已经正常显示的页面。</li>
           <li>保留正文图片的原始链接；本地收纳、图片 OCR 和复杂表格仍需在资料库内后处理。</li>
@@ -86,6 +90,7 @@
         </ul>
       </details>
     </main>
+    <script src="compat.js"></script>
     <script src="extract.js"></script>
     <script src="article.js"></script>
     <script src="popup.js"></script>

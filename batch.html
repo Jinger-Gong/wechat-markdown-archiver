@@ -6,10 +6,10 @@
 </head>
 <body>
 <main>
-  <header><div><small>微信文章 Markdown 归档器　/　v1.2.0　·　<a href="https://github.com/Jinger-Gong/wechat-markdown-archiver/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">更新日志</a></small><h1 id="title">批量归档</h1></div>
+  <header><div><small>微信文章 Markdown 归档器　/　v1.3.0　·　<a href="https://github.com/Jinger-Gong/wechat-markdown-archiver/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">更新日志</a>　·　<a href="https://github.com/Jinger-Gong/wechat-markdown-archiver/blob/main/USAGE.md" target="_blank" rel="noopener noreferrer">使用说明</a></small><h1 id="title">批量归档</h1></div>
     <button id="refresh">重新扫描</button>
   </header>
-  <p id="scope">仅扫描本 Chrome 个人资料下各窗口中已打开的微信文章。不会打开新文章、切换页面或绕过验证。</p>
+  <p id="scope">仅扫描当前浏览器同一用户配置下各普通窗口中已打开的微信文章。不会切换浏览器、打开新文章或绕过验证。</p>
   <section id="grant" hidden><h2>允许读取微信文章</h2>
     <p>批量读取需要 mp.weixin.qq.com 的访问权限。仅在你启动批量任务时读取，内容在本机处理。</p>
     <button class="primary" id="authorize">授权并扫描</button>
@@ -27,15 +27,17 @@
       <span id="total" aria-live="polite"></span>
       <button id="retry" hidden>重试失败项</button>
       <div class="actions">
+        <label id="directLabel" hidden><input type="checkbox" id="direct">使用浏览器下载</label>
         <button id="folder" disabled>保存到文件夹</button>
         <button id="save" class="primary" disabled>下载 ZIP</button>
       </div>
     </div>
+    <p id="saveHint" class="meta"></p>
     <progress id="progress" hidden></progress>
     <div class="message" role="status" id="message"></div>
   </div>
   <div id="list"></div>
   <p class="note">文件按文章发布日期命名。图片保留微信原始链接，离线保存图片和 OCR 不包含在本次导出中。音视频不导出。已折叠的正文请先在原页展开，再重新扫描。</p>
 </main>
-<script src="extract.js"></script><script src="article.js"></script><script src="archive.js"></script><script src="batch.js"></script>
+<script src="compat.js"></script><script src="extract.js"></script><script src="article.js"></script><script src="archive.js"></script><script src="batch.js"></script>
 </body></html>
